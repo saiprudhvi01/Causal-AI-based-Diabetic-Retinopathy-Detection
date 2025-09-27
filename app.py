@@ -296,31 +296,34 @@ st.markdown("""
 
 def set_plot_style():
     """Set consistent styling for all plots"""
-    plt.style.use('seaborn-whitegrid')
+    # Use a more widely available style
+    try:
+        plt.style.use('seaborn-v0_8-whitegrid')  # Newer seaborn style
+    except:
+        try:
+            plt.style.use('seaborn-whitegrid')  # Fallback to older seaborn
+        except:
+            plt.style.use('default')  # Fallback to default matplotlib style
+    
     plt.rcParams.update({
-        'font.size': 12,
-        'font.family': 'Inter',
-        'axes.labelsize': 12,
-        'axes.titlesize': 16,
-        'axes.titleweight': 'bold',
-        'axes.labelweight': '500',
-        'axes.linewidth': 0.8,
-        'axes.edgecolor': '#e2e8f0',
-        'axes.spines.top': False,
-        'axes.spines.right': False,
-        'xtick.labelsize': 11,
-        'ytick.labelsize': 11,
-        'legend.fontsize': 11,
         'figure.facecolor': 'white',
-        'figure.edgecolor': 'white',
-        'savefig.transparent': True,
-        'grid.alpha': 0.1,
+        'axes.facecolor': 'white',
+        'axes.edgecolor': '#333333',
+        'axes.labelcolor': '#333333',
+        'xtick.color': '#333333',
+        'ytick.color': '#333333',
+        'text.color': '#333333',
+        'font.size': 12,
+        'axes.titlesize': 14,
+        'axes.labelsize': 12,
+        'xtick.labelsize': 10,
+        'ytick.labelsize': 10,
+        'legend.fontsize': 10,
+        'figure.titlesize': 16,
+        'grid.color': '#e0e0e0',
         'grid.linestyle': '--',
-        'grid.color': '#94a3b8'
+        'grid.alpha': 0.7
     })
-
-def animate_progress_bar():
-    """Create a progress bar animation"""
     progress_bar = st.progress(0)
     for percent_complete in range(100):
         time.sleep(0.01)
