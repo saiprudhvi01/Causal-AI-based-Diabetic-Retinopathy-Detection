@@ -30,6 +30,11 @@ ENV/
 *.sqlite3
 patient_records.db
 
+# Model files
+models/*.pkl
+models/*.h5
+models/*.pt
+
 # IDE
 .idea/
 .vscode/
