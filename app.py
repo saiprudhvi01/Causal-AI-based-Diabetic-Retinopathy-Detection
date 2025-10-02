@@ -110,7 +110,7 @@ st.markdown("""
     }
     
     /* Form Elements */
-    .stTextInput>div>div>input, 
+    .stTextInput>div>div>input,
     .stNumberInput>div>div>input,
     .stSelectbox>div>div>div>div,
     .stSelectbox>div>div>div>div>div {
@@ -120,6 +120,63 @@ st.markdown("""
         font-size: 0.95rem !important;
         background: white !important;
         transition: all 0.3s ease;
+    }
+
+    /* Selectbox dropdown styling */
+    .stSelectbox>div>div>div>div {
+        background: white !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    }
+
+    .stSelectbox>div>div>div>div:hover {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15) !important;
+    }
+
+    .stSelectbox>div>div>div>div:focus-within {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    }
+
+    /* Selectbox options styling */
+    .stSelectbox>div>div>div>div>div {
+        background: white !important;
+    }
+
+    /* Dropdown menu items */
+    div[data-baseweb="menu-item"] {
+        background: white !important;
+        color: #374151 !important;
+        padding: 0.75rem 1rem !important;
+        border: none !important;
+        transition: all 0.2s ease !important;
+    }
+
+    div[data-baseweb="menu-item"]:hover {
+        background: #f0f9ff !important;
+        color: #1e40af !important;
+    }
+
+    /* Remove white hover background from select elements */
+    select {
+        background: white !important;
+    }
+
+    select:hover {
+        background: white !important;
+        border-color: #3b82f6 !important;
+    }
+
+    select option {
+        background: white !important;
+        color: #374151 !important;
+        padding: 0.5rem !important;
+    }
+
+    select option:hover {
+        background: #f0f9ff !important;
+        color: #1e40af !important;
     }
     
     .stRadio > div,
@@ -457,40 +514,78 @@ def main():
                 st.session_state.patient_age = str(patient_info.get('age', ''))
                 st.session_state.patient_gender = patient_info.get('gender', '')
                 
-                # Display patient info summary
-                st.markdown("### Patient Details")
+                # Enhanced patient info summary
+                st.markdown("""
+                <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 1px solid #16a34a; border-radius: 12px; 
+                            padding: 1.5rem; margin: 1rem 0;">
+                    <h4 style="margin: 0 0 1rem 0; color: #15803d; font-size: 1.1rem; font-weight: 600;">
+                        👤 Patient Details
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
+
                 if st.session_state.patient_name:
-                    st.markdown(f"**Name:** {st.session_state.patient_name}")
+                    st.markdown(f"""
+                    <div style="background: #f8fafc; border-radius: 8px; padding: 0.75rem; margin: 0.5rem 0; border-left: 3px solid #3b82f6;">
+                        <strong style="color: #1e293b;">Name:</strong> <span style="color: #374151;">{st.session_state.patient_name}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
                 if st.session_state.patient_age:
-                    st.markdown(f"**Age:** {st.session_state.patient_age}")
+                    st.markdown(f"""
+                    <div style="background: #f8fafc; border-radius: 8px; padding: 0.75rem; margin: 0.5rem 0; border-left: 3px solid #10b981;">
+                        <strong style="color: #1e293b;">Age:</strong> <span style="color: #374151;">{st.session_state.patient_age}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
                 if st.session_state.patient_gender:
-                    st.markdown(f"**Gender:** {st.session_state.patient_gender}")
-                
-                # Show last visit info if available
+                    st.markdown(f"""
+                    <div style="background: #f8fafc; border-radius: 8px; padding: 0.75rem; margin: 0.5rem 0; border-left: 3px solid #f59e0b;">
+                        <strong style="color: #1e293b;">Gender:</strong> <span style="color: #374151;">{st.session_state.patient_gender}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                # Enhanced last visit info
                 if 'last_note_date' in patient_info and patient_info['last_note_date']:
-                    st.markdown(f"**Last Visit:** {patient_info['last_note_date'].split(' ')[0]}")
+                    st.markdown(f"""
+                    <div style="background: #fef3c7; border-radius: 8px; padding: 0.75rem; margin: 0.5rem 0; border-left: 3px solid #d97706;">
+                        <strong style="color: #92400e;">Last Visit:</strong> <span style="color: #78350f;">{patient_info['last_note_date'].split(' ')[0]}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
                 if 'note_count' in patient_info and patient_info['note_count'] > 0:
-                    st.markdown(f"**Total Visits:** {patient_info['note_count']}")
-                
-                st.markdown("---")
+                    st.markdown(f"""
+                    <div style="background: #fef3c7; border-radius: 8px; padding: 0.75rem; margin: 0.5rem 0; border-left: 3px solid #d97706;">
+                        <strong style="color: #92400e;">Total Visits:</strong> <span style="color: #78350f;">{patient_info['note_count']}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
         
-        # Patient details form
+        # Enhanced patient details form
         with st.form("patient_form"):
-            st.markdown("### Update Patient Details")
+            st.markdown("""
+            <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb;">
+                <h4 style="color: #1e293b; margin: 0 0 1rem 0; font-size: 1.1rem; font-weight: 600;">
+                    ✏️ Update Patient Details
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
+
             name = st.text_input("Full Name", value=st.session_state.get('patient_name', ''), key="name_input")
-            
+
             col1, col2 = st.columns(2)
             with col1:
-                age = st.number_input("Age", min_value=0, max_value=120, 
+                age = st.number_input("Age", min_value=0, max_value=120,
                                     value=int(st.session_state.get('patient_age', 0)) if st.session_state.get('patient_age', '').isdigit() else 0,
                                     step=1, key="age_input")
             with col2:
-                gender = st.selectbox("Gender", ["", "Male", "Female", "Other", "Prefer not to say"], 
-                                    index=0 if not st.session_state.get('patient_gender') else 
+                gender = st.selectbox("Gender", ["", "Male", "Female", "Other", "Prefer not to say"],
+                                    index=0 if not st.session_state.get('patient_gender') else
                                     ["", "Male", "Female", "Other", "Prefer not to say"].index(st.session_state.get('patient_gender', '')))
-            
-            # Form submission
-            submitted = st.form_submit_button("Save Patient Info")
+
+            # Enhanced form submission
+            st.markdown("""
+            <div style="background: #f8fafc; border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+            </div>
+            """, unsafe_allow_html=True)
+
+            submitted = st.form_submit_button("💾 Save Patient Info", use_container_width=True)
             if submitted and patient_id:
                 try:
                     if not name:
@@ -700,53 +795,165 @@ def main():
                 st.rerun()
                 
         else:
-            # Initial state - no results yet
+            # Enhanced initial state - no results yet
             st.markdown("""
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; 
-                        padding: 2rem; text-align: center; margin: 1rem 0;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">👈</div>
-                <h3 style="margin: 0 0 0.5rem 0; color: #1e293b;">Complete the Assessment</h3>
-                <p style="color: #64748b; margin: 0;">
-                    Fill out the patient information on the left and click 
-                    <strong>Assess Risk</strong> to see your results.
+            <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1px solid #0ea5e9; border-radius: 16px; 
+                        padding: 2rem; text-align: center; margin: 1rem 0; box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.1);">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">👋</div>
+                <h3 style="margin: 0 0 0.5rem 0; color: #0c4a6e; font-size: 1.3rem; font-weight: 600;">
+                    Welcome to Your Risk Assessment
+                </h3>
+                <p style="color: #0c4a6e; margin: 0 0 1rem; font-size: 1rem; opacity: 0.9;">
+                    Complete your health information to receive a personalized diabetic retinopathy risk assessment with AI-powered insights.
                 </p>
+                <div style="background: rgba(255,255,255,0.8); border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                    <p style="margin: 0; color: #0c4a6e; font-size: 0.9rem; font-weight: 500;">
+                        💡 <strong>What you'll get:</strong><br>
+                        • Comprehensive risk analysis<br>
+                        • Personalized recommendations<br>
+                        • Causal AI explanations<br>
+                        • Visual risk breakdowns
+                    </p>
+                </div>
             </div>
             """, unsafe_allow_html=True)
     
-    # Main content area
-    st.title("Diabetic Retinopathy Risk Assessment")
+    # Main content area with enhanced header
+    st.markdown("""
+    <div style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 2rem; margin: -1rem -1rem 2rem -1rem; border-radius: 0 0 20px 20px;">
+        <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+            <h1 style="font-size: 2.5rem; font-weight: 700; margin: 0 0 0.5rem 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                🩺 Diabetic Retinopathy Risk Assessment
+            </h1>
+            <p style="font-size: 1.1rem; margin: 0; opacity: 0.9; line-height: 1.6;">
+                Get personalized insights with our AI-powered causal analysis to understand and manage your diabetic retinopathy risk
+            </p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     if not st.session_state.risk_result:
-        # Show the assessment form if no results yet
+        # Enhanced starting UI - Modern form design
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 2rem; border-radius: 16px; margin: 1rem 0;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: #1e293b; margin: 0; font-size: 2rem; font-weight: 700;">
+                    📋 Patient Health Assessment
+                </h2>
+                <p style="color: #64748b; margin: 0.5rem 0 0; font-size: 1.1rem;">
+                    Complete your health information to receive a personalized risk assessment
+                </p>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Assessment form with modern card design
         with st.form("risk_assessment_form"):
-            st.markdown("### Patient Health Information")
-            
-            # Medical information
+            st.markdown("""
+            <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb;">
+                <h3 style="color: #1e293b; margin: 0 0 1.5rem 0; font-size: 1.5rem; font-weight: 600; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.75rem;">
+                    🩺 Health Information
+                </h3>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # Medical information in organized cards
             col1, col2 = st.columns(2)
+
             with col1:
-                diabetes_duration = st.number_input("Years with Diabetes", min_value=0, max_value=100, value=5)
-                hba1c = st.number_input("HbA1c Level (%)", min_value=4.0, max_value=20.0, value=7.0, step=0.1)
-                blood_pressure = st.text_input("Blood Pressure (e.g., 120/80)", value="120/80")
-            
+                st.markdown("""
+                <div style="background: #f8fafc; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #3b82f6;">
+                    <h4 style="color: #1e293b; margin: 0 0 1rem 0; font-size: 1.1rem; font-weight: 600;">
+                        📊 Diabetes Management
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
+
+                diabetes_duration = st.number_input(
+                    "Years with Diabetes",
+                    min_value=0,
+                    max_value=100,
+                    value=5,
+                    help="How many years since you were diagnosed with diabetes"
+                )
+
+                hba1c = st.number_input(
+                    "HbA1c Level (%)",
+                    min_value=4.0,
+                    max_value=20.0,
+                    value=7.0,
+                    step=0.1,
+                    help="Your most recent HbA1c test result"
+                )
+
+                blood_pressure = st.text_input(
+                    "Blood Pressure (e.g., 120/80)",
+                    value="120/80",
+                    help="Your latest blood pressure reading"
+                )
+
             with col2:
-                cholesterol = st.selectbox("Cholesterol Level", ["Normal", "Borderline High", "High"])
-                bmi = st.number_input("BMI", min_value=10.0, max_value=50.0, value=25.0, step=0.1)
-                smoker = st.checkbox("Current Smoker")
-            
-            # Submit button
-            submitted = st.form_submit_button("Assess Risk")
-            
+                st.markdown("""
+                <div style="background: #f8fafc; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #10b981;">
+                    <h4 style="color: #1e293b; margin: 0 0 1rem 0; font-size: 1.1rem; font-weight: 600;">
+                        🏥 Additional Health Metrics
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
+
+                cholesterol = st.selectbox(
+                    "Cholesterol Level",
+                    ["Normal", "Borderline High", "High"],
+                    help="Your latest cholesterol test results"
+                )
+
+                bmi = st.number_input(
+                    "BMI",
+                    min_value=10.0,
+                    max_value=50.0,
+                    value=25.0,
+                    step=0.1,
+                    help="Body Mass Index - calculated as weight(kg) / height(m)²"
+                )
+
+                smoker = st.checkbox(
+                    "Current Smoker",
+                    help="Do you currently smoke cigarettes or use tobacco products?"
+                )
+
+            # Enhanced submit section
+            st.markdown("""
+            <div style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border-radius: 12px; padding: 2rem; margin-top: 1.5rem; text-align: center;">
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔬</div>
+                    <h3 style="color: white; margin: 0 0 0.5rem 0; font-size: 1.3rem; font-weight: 600;">
+                        Ready to Assess Your Risk?
+                    </h3>
+                    <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 0.95rem;">
+                        Our AI-powered analysis will provide personalized insights and recommendations
+                    </p>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            submitted = st.form_submit_button(
+                "🚀 Assess Risk",
+                use_container_width=True,
+                type="primary",
+                help="Click to generate your personalized risk assessment with AI-powered insights"
+            )
+
             if submitted:
                 # Simple risk calculation (replace with actual model prediction)
-                risk_score = min(100, max(0, 
-                    10 + 
-                    (diabetes_duration * 1.5) + 
+                risk_score = min(100, max(0,
+                    10 +
+                    (diabetes_duration * 1.5) +
                     ((hba1c - 5) * 5) +
                     (10 if smoker else 0) +
                     (15 if cholesterol != "Normal" else 0) +
                     (10 if bmi >= 30 else 0 if bmi < 25 else 5)
                 ))
-                
+
                 st.session_state.risk_result = {
                     'score': risk_score,
                     'factors': [
