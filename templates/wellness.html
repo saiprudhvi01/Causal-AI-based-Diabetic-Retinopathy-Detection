@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Wellness Tools - Diabetic Retinopathy Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --secondary-blue: #3b82f6;
+            --success-green: #059669;
+            --warning-orange: #d97706;
+            --danger-red: #dc2626;
+            --light-gray: #f8fafc;
+            --medium-gray: #64748b;
+            --dark-gray: #1e293b;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-hero {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark-gray);
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--medium-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tools-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .tool-card {
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-blue);
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tool-icon {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+        }
+
+        .exercise-demo {
+            background: #f0fdf4;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .exercise-timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--success-green);
+            text-align: center;
+        }
+
+        .food-item {
+            background: #fffbeb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--warning-orange);
+        }
+
+        .checklist-item {
+            background: #e0f7fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            transform: scale(1.2);
+            margin-right: 0.75rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-green);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .tool-button {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .tool-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .feature-icon {
+            color: var(--primary-blue);
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .page-hero, .tools-container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye me-2"></i>DR Assessment
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Assessment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/tests">Vision Tests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wellness">Wellness Tools</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Hero Section -->
+        <div class="page-hero">
+            <h1 class="hero-title">
+                <i class="fas fa-heart text-primary me-3"></i>
+                Eye Wellness Tools
+            </h1>
+            <p class="hero-subtitle">
+                Improve your eye health with these practical tools and exercises designed for diabetic eye care
+            </p>
+        </div>
+
+        <!-- Wellness Tools -->
+        <div class="tools-container">
+            <h2 class="section-title">
+                <i class="fas fa-tools feature-icon"></i>
+                Eye Health Enhancement Tools
+            </h2>
+
+            <!-- Eye Exercise Guide -->
+            <div class="tool-card">
+                <div class="text-center">
+                    <div class="tool-icon"><i class="fas fa-eye"></i></div>
+                    <h3>Eye Exercise Guide</h3>
+                    <p>Daily exercises to maintain eye health and reduce strain</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-clock me-2"></i>Exercise 1: Blinking Exercise</h5>
+                        <div class="exercise-demo">
+                            <p>Close your eyes tightly for 5 seconds, then open them wide for 5 seconds. Repeat 10 times.</p>
+                            <button class="btn tool-button" onclick="startTimer(5, 'blinkTimer', 'blinkProgress')">
+                                <i class="fas fa-play me-2"></i>Start Timer
+                            </button>
+                            <div class="exercise-timer" id="blinkTimer">00:05</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="blinkProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-search me-2"></i>Exercise 2: Focus Shifting</h5>
+                        <div class="exercise-demo">
+                            <p>Hold your finger 10 inches from your face, focus on it for 5 seconds, then focus on a distant object for 5 seconds. Repeat 10 times.</p>
+                            <button class="btn tool-button" onclick="startTimer(5, 'focusTimer', 'focusProgress')">
+                                <i class="fas fa-play me-2"></i>Start Timer
+                            </button>
+                            <div class="exercise-timer" id="focusTimer">00:05</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="focusProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-expand-arrows-alt me-2"></i>Exercise 3: Figure 8</h5>
+                        <div class="exercise-demo">
+                            <p>Imagine a large figure 8 on the floor 10 feet away. Trace it with your eyes for 30 seconds, then switch direction.</p>
+                            <button class="btn tool-button" onclick="startTimer(30, 'figureTimer', 'figureProgress')">
+                                <i class="fas fa-play me-2"></i>Start Timer
+                            </button>
+                            <div class="exercise-timer" id="figureTimer">00:30</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="figureProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-pause me-2"></i>Exercise 4: Palming</h5>
+                        <div class="exercise-demo">
+                            <p>Rub your hands together to warm them, then place them gently over your closed eyes for 1 minute. Breathe deeply.</p>
+                            <button class="btn tool-button" onclick="startTimer(60, 'palmTimer', 'palmProgress')">
+                                <i class="fas fa-play me-2"></i>Start Timer
+                            </button>
+                            <div class="exercise-timer" id="palmTimer">01:00</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="palmProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>Exercise Tips</h6>
+                    <p class="mb-0">Perform these exercises daily for best results. Stop if you experience any discomfort and consult your eye care provider.</p>
+                </div>
+            </div>
+
+            <!-- Diet Planner -->
+            <div class="tool-card">
+                <div class="text-center">
+                    <div class="tool-icon"><i class="fas fa-carrot"></i></div>
+                    <h3>Eye-Healthy Diet Planner</h3>
+                    <p>Foods rich in vitamins and nutrients essential for eye health</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-fish me-2"></i>Vitamin A Rich Foods</h5>
+                        <div class="food-item">
+                            <strong>Salmon & Tuna</strong><br>
+                            <small>Rich in omega-3 fatty acids for retinal health</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Sweet Potatoes</strong><br>
+                            <small>High in beta-carotene, precursor to vitamin A</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Carrots</strong><br>
+                            <small>Excellent source of vitamin A and beta-carotene</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Spinach & Kale</strong><br>
+                            <small>Dark leafy greens rich in lutein and zeaxanthin</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-seedling me-2"></i>Vitamin C Rich Foods</h5>
+                        <div class="food-item">
+                            <strong>Citrus Fruits</strong><br>
+                            <small>Oranges, grapefruits, lemons for collagen support</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Bell Peppers</strong><br>
+                            <small>High vitamin C content for blood vessel health</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Strawberries</strong><br>
+                            <small>Antioxidants that protect against eye damage</small>
+                        </div>
+                        <div class="food-item">
+                            <strong>Broccoli</strong><br>
+                            <small>Supports overall eye health and circulation</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-nut me-2"></i>Healthy Tips</h5>
+                        <div class="alert alert-success">
+                            <h6>Daily Recommendations:</h6>
+                            <ul class="mb-0">
+                                <li>Eat fish 2-3 times per week</li>
+                                <li>Include colorful vegetables daily</li>
+                                <li>Choose whole grains over refined</li>
+                                <li>Limit processed sugars</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lifestyle Checklist -->
+            <div class="tool-card">
+                <div class="text-center">
+                    <div class="tool-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <h3>Daily Eye Health Checklist</h3>
+                    <p>Track your daily habits for optimal eye wellness</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-sun me-2"></i>Morning Routine</h5>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Wash face gently without rubbing eyes
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Apply warm compress if eyes feel dry
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Take diabetes medication as prescribed
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Check blood sugar levels
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-moon me-2"></i>Evening Routine</h5>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Remove eye makeup gently
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Use artificial tears if needed
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Avoid screens 1 hour before bed
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Get 7-8 hours of sleep
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-utensils me-2"></i>Nutrition</h5>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Eat foods rich in vitamin A and omega-3
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Stay hydrated (8+ glasses of water)
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Limit processed foods and sugars
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-running me-2"></i>Exercise & Activity</h5>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Do eye exercises daily
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Take breaks during screen time (20-20-20 rule)
+                            </label>
+                        </div>
+                        <div class="checklist-item">
+                            <label>
+                                <input type="checkbox" class="checklist-item-checkbox"> Exercise for at least 30 minutes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <div class="progress-bar" style="width: 300px; margin: 0 auto;">
+                        <div class="progress-fill" id="checklistProgress"></div>
+                    </div>
+                    <p class="mt-2" id="checklistScore">0 of 12 habits completed</p>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary btn-lg" onclick="window.location.href='/'">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Timer functionality for exercises
+        let activeTimers = {};
+
+        function startTimer(seconds, timerId, progressId) {
+            // Clear any existing timer
+            if (activeTimers[timerId]) {
+                clearInterval(activeTimers[timerId]);
+            }
+
+            const timerElement = document.getElementById(timerId);
+            const progressElement = document.getElementById(progressId);
+            let remaining = seconds;
+
+            // Update display
+            timerElement.textContent = formatTime(remaining);
+            progressElement.style.width = '0%';
+
+            const timer = setInterval(() => {
+                remaining--;
+                timerElement.textContent = formatTime(remaining);
+                progressElement.style.width = `${((seconds - remaining) / seconds) * 100}%`;
+
+                if (remaining <= 0) {
+                    clearInterval(timer);
+                    timerElement.textContent = 'Complete!';
+                    timerElement.style.color = '#059669';
+                }
+            }, 1000);
+
+            activeTimers[timerId] = timer;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Checklist functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.checklist-item-checkbox');
+            const progressElement = document.getElementById('checklistProgress');
+            const scoreElement = document.getElementById('checklistScore');
+
+            function updateChecklist() {
+                const checked = document.querySelectorAll('.checklist-item-checkbox:checked').length;
+                const total = checkboxes.length;
+                const percentage = (checked / total) * 100;
+
+                progressElement.style.width = `${percentage}%`;
+                scoreElement.textContent = `${checked} of ${total} habits completed`;
+
+                if (checked === total) {
+                    scoreElement.style.color = '#059669';
+                    scoreElement.textContent += ' - Excellent! 🎉';
+                }
+            }
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateChecklist);
+            });
+
+            // Initialize checklist
+            updateChecklist();
+        });
+
+        // Motivational messages
+        const motivationalMessages = [
+            "Great job taking care of your eye health!",
+            "Your eyes will thank you for these healthy habits!",
+            "Consistency is key to maintaining good vision!",
+            "You're making excellent choices for your eye wellness!",
+            "Keep up the great work - your eyes are worth it!"
+        ];
+
+        // Show random motivational message
+        function showMotivationalMessage() {
+            const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+            // Could add a toast notification here
+        }
+    </script>
+</body>
+</html>

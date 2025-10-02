@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results - Diabetic Retinopathy Risk Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --secondary-blue: #3b82f6;
+            --success-green: #059669;
+            --warning-orange: #d97706;
+            --danger-red: #dc2626;
+            --light-gray: #f8fafc;
+            --medium-gray: #64748b;
+            --dark-gray: #1e293b;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .results-hero {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .risk-score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+
+        .low-risk { color: var(--success-green); }
+        .moderate-risk { color: var(--warning-orange); }
+        .high-risk { color: var(--danger-red); }
+
+        .results-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .result-card {
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .explanation-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .explanation-list li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        .recommendation-item {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: #fefce8;
+            border-radius: 8px;
+            border-left: 3px solid var(--warning-orange);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 2rem 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid var(--medium-gray);
+            color: var(--medium-gray);
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--medium-gray);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .causal-dag-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .feature-icon {
+            color: var(--primary-blue);
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .results-hero, .results-section {
+                padding: 1.5rem;
+            }
+
+            .risk-score-display {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye me-2"></i>DR Assessment
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Assessment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/tests">Vision Tests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wellness">Wellness Tools</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Results Hero -->
+        <div class="results-hero">
+            <h1 class="mb-3">
+                <i class="fas fa-chart-line me-3"></i>
+                Your Assessment Results
+            </h1>
+            <div id="resultsContent">
+                <!-- Results will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Detailed Results -->
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Risk Assessment -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-exclamation-triangle feature-icon"></i>
+                        Risk Assessment
+                    </h2>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="result-card text-center">
+                                <div class="metric-label">Risk Score</div>
+                                <div class="risk-score-display" id="riskScoreDisplay">0%</div>
+                                <div class="badge bg-secondary" id="riskCategoryBadge">Calculating...</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="riskGauge"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Risk Factor -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-lightbulb feature-icon"></i>
+                        Primary Risk Factor
+                    </h2>
+
+                    <div class="result-card">
+                        <h5 class="mb-3" id="topFactorTitle">Analysis in progress...</h5>
+                        <ul class="explanation-list" id="causalExplanation">
+                            <!-- Explanations will be populated by JavaScript -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Causal AI Analysis -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-project-diagram feature-icon"></i>
+                        Causal AI Analysis
+                    </h2>
+
+                    <div class="result-card">
+                        <h5 class="mb-3" id="causalTitle">Analyzing causal relationships...</h5>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div id="causalDAG" class="causal-dag-container">
+                                    <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">Causal relationship diagram will appear here</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="chart-container">
+                                    <canvas id="causalChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Causal Explanation Paragraph -->
+                        <div class="alert alert-info mt-4">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Causal Impact Analysis</h6>
+                            <div id="causalImpactExplanation">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Factor Breakdown -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-pie feature-icon"></i>
+                        Risk Factor Breakdown
+                    </h2>
+
+                    <div class="result-card">
+                        <div class="chart-container">
+                            <canvas id="featureChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Wellness Score -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-heart feature-icon"></i>
+                        Wellness Score
+                    </h2>
+
+                    <div class="result-card text-center">
+                        <div class="metric-label">Overall Score</div>
+                        <div class="metric-value text-success" id="wellnessScoreDisplay">0</div>
+                        <div class="metric-label">out of 15</div>
+                        <div class="badge bg-success mt-2" id="wellnessLevelBadge">Calculating...</div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="wellnessGauge"></canvas>
+                    </div>
+                </div>
+
+                <!-- Prevention Plan -->
+                <div class="results-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-shield-alt feature-icon"></i>
+                        Your Prevention Plan
+                    </h2>
+
+                    <div class="result-card">
+                        <div id="preventionRecommendations">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="results-section">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="window.location.href='/'">
+                            <i class="fas fa-redo me-2"></i>New Assessment
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="window.location.href='/tests'">
+                            <i class="fas fa-eye me-2"></i>Take Vision Tests
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="window.location.href='/wellness'">
+                            <i class="fas fa-heart me-2"></i>Wellness Tools
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Load results from session storage
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔍 Results page loaded, checking sessionStorage...');
+            const resultsData = sessionStorage.getItem('assessmentResults');
+
+            if (resultsData) {
+                console.log('✅ Found results data in sessionStorage');
+                try {
+                    const data = JSON.parse(resultsData);
+                    console.log('📊 Parsed data:', data);
+                    displayResults(data);
+                } catch (error) {
+                    console.error('❌ Error parsing results data:', error);
+                    alert('Error loading results. Please try the assessment again.');
+                    window.location.href = '/';
+                }
+            } else {
+                console.log('❌ No results data found in sessionStorage');
+                alert('No assessment results found. Please complete the assessment first.');
+                window.location.href = '/';
+            }
+        });
+
+        function displayResults(data) {
+            console.log('Displaying results:', data);
+
+            // Risk Score Display
+            const riskScoreElement = document.getElementById('riskScoreDisplay');
+            const riskScore = Math.round(data.risk_score);
+            if (riskScoreElement) {
+                riskScoreElement.textContent = riskScore + '%';
+                console.log('Risk score updated:', riskScore + '%');
+            }
+
+            // Risk Category Badge
+            const riskBadge = document.getElementById('riskCategoryBadge');
+            if (riskBadge) {
+                riskBadge.textContent = data.risk_category;
+                riskBadge.className = `badge ${getRiskBadgeClass(data.risk_category)}`;
+                console.log('Risk category updated:', data.risk_category);
+            }
+
+            // Top Factor Title
+            const topFactorElement = document.getElementById('topFactorTitle');
+            if (topFactorElement) {
+                topFactorElement.textContent = data.top_causal_factor;
+                console.log('Top factor updated:', data.top_causal_factor);
+            }
+
+            // Causal Explanations
+            const explanationList = document.getElementById('causalExplanation');
+            if (explanationList) {
+                explanationList.innerHTML = data.causal_explanation.map(exp =>
+                    `<li>${exp}</li>`
+                ).join('');
+                console.log('Causal explanations updated');
+            }
+
+            // Causal Title
+            const causalTitle = document.getElementById('causalTitle');
+            if (causalTitle) {
+                causalTitle.textContent = 'Causal Relationships Visualized';
+                console.log('Causal title updated');
+            }
+
+            // Wellness Score
+            const wellnessScoreElement = document.getElementById('wellnessScoreDisplay');
+            if (wellnessScoreElement) {
+                wellnessScoreElement.textContent = data.wellness_score.total_score;
+                console.log('Wellness score updated:', data.wellness_score.total_score);
+            }
+
+            // Wellness Level Badge
+            const wellnessBadge = document.getElementById('wellnessLevelBadge');
+            if (wellnessBadge) {
+                wellnessBadge.textContent = data.wellness_score.wellness_level;
+                console.log('Wellness level updated:', data.wellness_score.wellness_level);
+            }
+
+            // Prevention Recommendations
+            const recommendationsDiv = document.getElementById('preventionRecommendations');
+            if (recommendationsDiv) {
+                recommendationsDiv.innerHTML = data.prevention_plan.recommendations.map(rec =>
+                    `<div class="recommendation-item">${rec}</div>`
+                ).join('');
+                console.log('Prevention recommendations updated');
+            }
+
+            // Create causal AI visualizations
+            if (data.causal_dag) {
+                createCausalChart(data.causal_dag);
+                displayCausalDAG(data.causal_dag);
+                console.log('Causal AI visualizations created');
+            }
+
+            if (data.top_causal_factor && data.risk_category) {
+                generateCausalImpactExplanation(data.top_causal_factor, data.risk_category);
+                console.log('Causal impact explanation generated');
+            }
+
+            // Create charts
+            createRiskGauge(riskScore);
+            createFeatureChart(data.feature_contributions || {});
+            createWellnessGauge(data.wellness_score.total_score);
+            console.log('All charts created');
+        }
+
+        function getRiskBadgeClass(riskCategory) {
+            switch(riskCategory.toLowerCase()) {
+                case 'low risk': return 'bg-success';
+                case 'moderate risk': return 'bg-warning text-dark';
+                case 'high risk': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+
+        let causalChart = null;
+
+        function createCausalChart(causalDAG) {
+            const ctx = document.getElementById('causalChart').getContext('2d');
+
+            if (causalChart) {
+                causalChart.destroy();
+            }
+
+            // Handle empty or invalid data
+            if (!causalDAG || !causalDAG.nodes || causalDAG.nodes.length === 0) {
+                console.log('No causal DAG data available');
+                // Create a placeholder chart
+                causalChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['No Data'],
+                        datasets: [{
+                            label: 'Causal Influence',
+                            data: [0],
+                            backgroundColor: 'rgba(229, 231, 235, 0.2)',
+                            borderColor: '#9ca3af',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            // Extract node weights for visualization
+            const nodeWeights = {};
+            causalDAG.nodes.forEach(node => {
+                if (node.weight !== undefined) {
+                    nodeWeights[node.label] = node.weight;
+                }
+            });
+
+            // Handle case where no weights are available
+            if (Object.keys(nodeWeights).length === 0) {
+                console.log('No node weights available in causal DAG');
+                causalChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Analysis', 'Pending'],
+                        datasets: [{
+                            label: 'Causal Influence',
+                            data: [1, 1],
+                            backgroundColor: 'rgba(229, 231, 235, 0.2)',
+                            borderColor: '#9ca3af',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const labels = Object.keys(nodeWeights);
+            const values = Object.values(nodeWeights);
+
+            causalChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Causal Influence',
+                        data: values,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: Math.max(10, Math.max(...values) + 2),
+                            ticks: {
+                                stepSize: 2
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayCausalDAG(causalDAG) {
+            const dagContainer = document.getElementById('causalDAG');
+            const titleElement = document.getElementById('causalTitle');
+
+            // Update title
+            titleElement.textContent = 'Interactive Causal Relationship Diagram';
+
+            // Create a simple text-based representation of the DAG
+            let dagHTML = '<div class="causal-diagram">';
+            dagHTML += '<div class="causal-nodes">';
+
+            causalDAG.nodes.forEach(node => {
+                const size = node.size || 40;
+                const weight = node.weight || 0;
+                dagHTML += `
+                    <div class="causal-node" style="width: ${size}px; height: ${size}px; background: ${getNodeColor(node.type)}; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 10px; position: relative;">
+                        <small style="color: white; font-weight: bold;">${node.label.substring(0, 3)}</small>
+                        ${weight > 5 ? '<div class="node-weight">' + weight + '</div>' : ''}
+                    </div>
+                `;
+            });
+
+            dagHTML += '</div>';
+            dagHTML += '<div class="causal-edges" style="margin-top: 20px;">';
+
+            // Show key relationships
+            causalDAG.edges.slice(0, 5).forEach(edge => {
+                const fromNode = causalDAG.nodes.find(n => n.id === edge.from);
+                const toNode = causalDAG.nodes.find(n => n.id === edge.to);
+                if (fromNode && toNode) {
+                    dagHTML += `
+                        <div class="causal-edge" style="margin: 5px 0; padding: 8px; background: #f1f5f9; border-radius: 6px; font-size: 0.9rem;">
+                            <strong>${fromNode.label}</strong> → <strong>${toNode.label}</strong>
+                        </div>
+                    `;
+                }
+            });
+
+            dagHTML += '</div></div>';
+
+            // Add CSS for the diagram
+            dagHTML += `
+                <style>
+                    .causal-node {
+                        position: relative;
+                        margin: 15px;
+                        display: inline-block;
+                        transition: transform 0.3s ease;
+                    }
+                    .causal-node:hover {
+                        transform: scale(1.1);
+                    }
+                    .node-weight {
+                        position: absolute;
+                        top: -10px;
+                        right: -10px;
+                        background: #ef4444;
+                        color: white;
+                        border-radius: 50%;
+                        width: 20px;
+                        height: 20px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 0.7rem;
+                        font-weight: bold;
+                    }
+                    .causal-edges {
+                        margin-top: 20px;
+                    }
+                </style>
+            `;
+
+            dagContainer.innerHTML = dagHTML;
+        }
+
+        function generateCausalImpactExplanation(topFactor, riskCategory) {
+            const explanationDiv = document.getElementById('causalImpactExplanation');
+
+            const impactExplanations = {
+                "Poor blood sugar control": {
+                    cause: "Poor blood sugar control is the primary factor driving your diabetic retinopathy risk.",
+                    avoid: "Maintain stable blood glucose levels through consistent medication adherence, regular monitoring (4-6 times daily), and working closely with your healthcare provider to adjust treatment plans.",
+                    consequence: "Without proper blood sugar management, you face significantly increased risk of permanent vision loss, macular edema, and proliferative diabetic retinopathy that may require laser treatment or surgery."
+                },
+                "Long duration of diabetes": {
+                    cause: "Extended duration of diabetes has led to cumulative damage to your retinal blood vessels.",
+                    avoid: "Focus on comprehensive diabetes management including optimal blood sugar control, regular eye screenings (every 6-12 months), and lifestyle modifications to slow disease progression.",
+                    consequence: "Continuing without intervention increases the likelihood of developing sight-threatening complications including retinal detachment, vitreous hemorrhage, and irreversible vision impairment."
+                },
+                "Unhealthy lifestyle factors": {
+                    cause: "Smoking, obesity, and sedentary lifestyle are compounding the vascular damage from diabetes.",
+                    avoid: "Quit smoking immediately, achieve and maintain healthy weight through diet and exercise, and engage in regular physical activity (150 minutes of moderate exercise weekly).",
+                    consequence: "Persistent unhealthy lifestyle choices will accelerate retinal damage, leading to higher risk of diabetic macular edema and proliferative retinopathy requiring invasive treatments."
+                },
+                "Associated health conditions": {
+                    cause: "Hypertension and other comorbidities are creating additional stress on already compromised retinal blood vessels.",
+                    avoid: "Work with your healthcare team to optimize blood pressure control (target <130/80 mmHg), manage all comorbidities effectively, and maintain regular medical follow-ups.",
+                    consequence: "Uncontrolled hypertension will exacerbate retinal damage, potentially leading to hypertensive retinopathy combined with diabetic retinopathy, resulting in severe vision impairment."
+                },
+                "Current eye symptoms": {
+                    cause: "Existing vision problems indicate early retinal involvement that requires immediate attention.",
+                    avoid: "Schedule immediate comprehensive eye examination, report any vision changes promptly, and follow through with recommended treatments and monitoring.",
+                    consequence: "Ignoring current symptoms may allow diabetic retinopathy to progress unchecked, potentially leading to permanent vision loss that could have been prevented with early intervention."
+                },
+                "Advanced age": {
+                    cause: "Age-related changes in retinal tissues are combining with diabetic damage to increase overall risk.",
+                    avoid: "Maintain excellent diabetes control, undergo regular comprehensive eye examinations (annually or more frequently as recommended), and address age-related eye conditions promptly.",
+                    consequence: "Without proper management, age-related macular degeneration may compound diabetic retinopathy, leading to complex vision problems that are more difficult to treat effectively."
+                }
+            };
+
+            const explanation = impactExplanations[topFactor] || {
+                cause: `${topFactor} is identified as the primary risk factor in your assessment.`,
+                avoid: "Work closely with your healthcare provider to address this factor through appropriate medical management and lifestyle modifications.",
+                consequence: "Addressing this factor promptly will help prevent progression of diabetic retinopathy and preserve your vision."
+            };
+
+            explanationDiv.innerHTML = `
+                <p class="mb-3"><strong>Primary Cause:</strong> ${explanation.cause}</p>
+                <p class="mb-3"><strong>How to Avoid:</strong> ${explanation.avoid}</p>
+                <p class="mb-0"><strong>Consequences if Untreated:</strong> ${explanation.consequence}</p>
+            `;
+        let causalChart = null;
+
+        function createCausalChart(causalDAG) {
+            const ctx = document.getElementById('causalChart').getContext('2d');
+
+            if (causalChart) {
+                causalChart.destroy();
+            }
+
+            // Handle empty or invalid data
+            if (!causalDAG || !causalDAG.nodes || causalDAG.nodes.length === 0) {
+                console.log('No causal DAG data available');
+                // Create a placeholder chart
+                causalChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['No Data'],
+                        datasets: [{
+                            label: 'Causal Influence',
+                            data: [0],
+                            backgroundColor: 'rgba(229, 231, 235, 0.2)',
+                            borderColor: '#9ca3af',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            // Extract node weights for visualization
+            const nodeWeights = {};
+            causalDAG.nodes.forEach(node => {
+                if (node.weight !== undefined) {
+                    nodeWeights[node.label] = node.weight;
+                }
+            });
+
+            // Handle case where no weights are available
+            if (Object.keys(nodeWeights).length === 0) {
+                console.log('No node weights available in causal DAG');
+                causalChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Analysis', 'Pending'],
+                        datasets: [{
+                            label: 'Causal Influence',
+                            data: [1, 1],
+                            backgroundColor: 'rgba(229, 231, 235, 0.2)',
+                            borderColor: '#9ca3af',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const labels = Object.keys(nodeWeights);
+            const values = Object.values(nodeWeights);
+
+            causalChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Causal Influence',
+                        data: values,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: Math.max(10, Math.max(...values) + 2),
+                            ticks: {
+                                stepSize: 2
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayCausalDAG(causalDAG) {
+            const dagContainer = document.getElementById('causalDAG');
+            const titleElement = document.getElementById('causalTitle');
+
+            // Update title
+            titleElement.textContent = 'Interactive Causal Relationship Diagram';
+
+            // Create a simple text-based representation of the DAG
+            let dagHTML = '<div class="causal-diagram">';
+            dagHTML += '<div class="causal-nodes">';
+
+            causalDAG.nodes.forEach(node => {
+                const size = node.size || 40;
+                const weight = node.weight || 0;
+                dagHTML += `
+                    <div class="causal-node" style="width: ${size}px; height: ${size}px; background: ${getNodeColor(node.type)}; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 10px; position: relative;">
+                        <small style="color: white; font-weight: bold;">${node.label.substring(0, 3)}</small>
+                        ${weight > 5 ? '<div class="node-weight">' + weight + '</div>' : ''}
+                    </div>
+                `;
+            });
+
+            dagHTML += '</div>';
+            dagHTML += '<div class="causal-edges" style="margin-top: 20px;">';
+
+            // Show key relationships
+            causalDAG.edges.slice(0, 5).forEach(edge => {
+                const fromNode = causalDAG.nodes.find(n => n.id === edge.from);
+                const toNode = causalDAG.nodes.find(n => n.id === edge.to);
+                if (fromNode && toNode) {
+                    dagHTML += `
+                        <div class="causal-edge" style="margin: 5px 0; padding: 8px; background: #f1f5f9; border-radius: 6px; font-size: 0.9rem;">
+                            <strong>${fromNode.label}</strong> → <strong>${toNode.label}</strong>
+                        </div>
+                    `;
+                }
+            });
+
+            dagHTML += '</div></div>';
+
+            // Add CSS for the diagram
+            dagHTML += `
+                <style>
+                    .causal-node {
+                        position: relative;
+                        margin: 15px;
+                        display: inline-block;
+                        transition: transform 0.3s ease;
+                    }
+                    .causal-node:hover {
+                        transform: scale(1.1);
+                    }
+                    .node-weight {
+                        position: absolute;
+                        top: -10px;
+                        right: -10px;
+                        background: #ef4444;
+                        color: white;
+                        border-radius: 50%;
+                        width: 20px;
+                        height: 20px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 0.7rem;
+                        font-weight: bold;
+                    }
+                    .causal-edges {
+                        margin-top: 20px;
+                    }
+                </style>
+            `;
+
+            dagContainer.innerHTML = dagHTML;
+        }
+
+        function getNodeColor(type) {
+            const colors = {
+                'root': '#3b82f6',
+                'demographic': '#10b981',
+                'management': '#f59e0b',
+                'behavioral': '#8b5cf6',
+                'health_conditions': '#ef4444',
+                'symptoms': '#f97316',
+                'outcome': '#6b7280'
+            };
+            return colors[type] || '#6b7280';
+        }
+
+        function createWellnessGauge(score) {
+            const ctx = document.getElementById('wellnessGauge').getContext('2d');
+
+            if (wellnessGaugeChart) {
+                wellnessGaugeChart.destroy();
+            }
+
+            wellnessGaugeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [score, 15 - score],
+                        backgroundColor: [
+                            score >= 12 ? '#10b981' : score >= 9 ? '#f59e0b' : '#ef4444',
+                            '#f3f4f6'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function createFeatureChart(contributions) {
+            const ctx = document.getElementById('featureChart').getContext('2d');
+
+            if (featureChart) {
+                featureChart.destroy();
+            }
+
+            // Handle empty or invalid data
+            if (!contributions || Object.keys(contributions).length === 0) {
+                console.log('No feature contributions data available');
+                // Create a placeholder chart
+                featureChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['No Data'],
+                        datasets: [{
+                            label: 'Feature Contributions',
+                            data: [0],
+                            backgroundColor: '#e5e7eb',
+                            borderColor: '#9ca3af',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const labels = Object.keys(contributions);
+            const values = Object.values(contributions);
+
+            featureChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(label => label.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())),
+                    datasets: [{
+                        label: 'Risk Contribution',
+                        data: values,
+                        backgroundColor: '#3b82f6',
+                        borderColor: '#1e40af',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: Math.max(30, Math.max(...values) + 5)
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function createWellnessGauge(score) {
+            const ctx = document.getElementById('wellnessGauge').getContext('2d');
+
+            if (wellnessGaugeChart) {
+                wellnessGaugeChart.destroy();
+            }
+
+            wellnessGaugeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [score, 15 - score],
+                        backgroundColor: [
+                            score >= 12 ? '#10b981' : score >= 9 ? '#f59e0b' : '#ef4444',
+                            '#f3f4f6'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetic Retinopathy Risk Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --secondary-blue: #17a2b8;
+            --success-green: #28a745;
+            --warning-orange: #ffc107;
+            --danger-red: #dc3545;
+            --light-gray: #f8f9fa;
+            --dark-gray: #343a40;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .form-card {
+            background: var(--light-gray);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .form-card h5 {
+            color: var(--dark-gray);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-gray);
+            margin-bottom: 8px;
+        }
+
+        .form-select, .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .loading-spinner {
+            display: none;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .risk-badge {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .low-risk { background-color: var(--success-green); color: white; }
+        .moderate-risk { background-color: var(--warning-orange); color: var(--dark-gray); }
+        .high-risk { background-color: var(--danger-red); color: white; }
+
+        .feature-bars {
+            margin-top: 20px;
+        }
+
+        .causal-dag-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--light-gray);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+    <div class="container main-container">
+        <!-- Header -->
+        <div class="header-section">
+            <h1><i class="fas fa-eye me-3"></i>Diabetic Retinopathy Risk Assessment</h1>
+            <p class="mb-0">Comprehensive AI-powered risk evaluation for diabetic eye health</p>
+        </div>
+        <div class="row">
+            <!-- Input Form -->
+            <div class="col-lg-6">
+                <div class="form-section">
+                    <h3 class="mb-4"><i class="fas fa-clipboard-list me-2"></i>Patient Information</h3>
+
+                    <!-- Demographics -->
+                    <div class="form-card">
+                        <h5><i class="fas fa-user me-2"></i>Demographics</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Age Group</label>
+                                <select class="form-select" id="age_group" required>
+                                    <option value="">Select age group</option>
+                                    <option value="Below 40">Below 40</option>
+                                    <option value="40–50">40–50</option>
+                                    <option value="50–60">50–60</option>
+                                    <option value="Above 60">Above 60</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Blood Sugar Control</label>
+                                <select class="form-select" id="blood_sugar_control" required>
+                                    <option value="">Select control level</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Average">Average</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Eye Symptoms -->
+                    <div class="form-card">
+                        <h5><i class="fas fa-eye me-2"></i>Eye Health</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Vision Problems</label>
+                                <select class="form-select" id="vision_problems" required>
+                                    <option value="">Select vision status</option>
+                                    <option value="None">None</option>
+                                    <option value="Blurred">Blurred vision</option>
+                                    <option value="Temporary vision loss">Temporary vision loss</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Eye Pain</label>
+                                <select class="form-select" id="eye_pain" required>
+                                    <option value="">Select</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Floaters or Dark Spots</label>
+                            <select class="form-select" id="floaters" required>
+                                <option value="">Select</option>
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Health Conditions -->
+                    <div class="form-card">
+                        <h5><i class="fas fa-heartbeat me-2"></i>Health Conditions</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Hypertension</label>
+                                <select class="form-select" id="hypertension" required>
+                                    <option value="">Select</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Obesity</label>
+                                <select class="form-select" id="obesity" required>
+                                    <option value="">Select</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Smoking</label>
+                                <select class="form-select" id="smoking" required>
+                                    <option value="">Select</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Family History of Eye Diseases</label>
+                                <select class="form-select" id="family_history" required>
+                                    <option value="">Select</option>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle -->
+                    <div class="form-card">
+                        <h5><i class="fas fa-running me-2"></i>Lifestyle</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Physical Activity Level</label>
+                            <select class="form-select" id="physical_activity" required>
+                                <option value="">Select activity level</option>
+                                <option value="Regular">Regular (5+ times/week)</option>
+                                <option value="Moderate">Moderate (2-4 times/week)</option>
+                                <option value="Sedentary">Sedentary (Less than 2 times/week)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Wellness Factors -->
+                    <div class="form-card">
+                        <h5><i class="fas fa-star me-2"></i>Wellness Assessment</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Sleep Quality (1-5)</label>
+                                <select class="form-select" id="sleep_quality">
+                                    <option value="3">3 - Average</option>
+                                    <option value="1">1 - Very Poor</option>
+                                    <option value="2">2 - Poor</option>
+                                    <option value="4">4 - Good</option>
+                                    <option value="5">5 - Excellent</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stress Level (1-5)</label>
+                                <select class="form-select" id="stress_level">
+                                    <option value="3">3 - Moderate</option>
+                                    <option value="1">1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Physical Activity Frequency</label>
+                            <select class="form-select" id="activity_frequency">
+                                <option value="Moderate">Moderate</option>
+                                <option value="None">None</option>
+                                <option value="Rarely">Rarely</option>
+                                <option value="Often">Often</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn submit-btn" onclick="submitAssessment()">
+                            <i class="fas fa-calculator me-2"></i>Calculate Risk Assessment
+                        </button>
+                        <div class="loading-spinner text-center mt-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Analyzing your risk factors...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function submitAssessment() {
+            // Show loading spinner
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.querySelector('.submit-btn').style.display = 'none';
+
+            // Collect form data
+            const features = {
+                age_group: document.getElementById('age_group').value,
+                blood_sugar_control: document.getElementById('blood_sugar_control').value,
+                vision_problems: document.getElementById('vision_problems').value,
+                eye_pain: document.getElementById('eye_pain').value,
+                floaters: document.getElementById('floaters').value,
+                hypertension: document.getElementById('hypertension').value,
+                obesity: document.getElementById('obesity').value,
+                smoking: document.getElementById('smoking').value,
+                family_history: document.getElementById('family_history').value,
+                physical_activity: document.getElementById('physical_activity').value,
+                sleep_quality: parseInt(document.getElementById('sleep_quality').value),
+                stress_level: parseInt(document.getElementById('stress_level').value),
+                activity_frequency: document.getElementById('activity_frequency').value
+            };
+
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(features)
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading spinner
+                document.querySelector('.loading-spinner').style.display = 'none';
+                document.querySelector('.submit-btn').style.display = 'block';
+
+                // Store results and redirect to results page
+                sessionStorage.setItem('assessmentResults', JSON.stringify(data));
+                window.location.href = '/results';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.querySelector('.loading-spinner').style.display = 'none';
+                document.querySelector('.submit-btn').style.display = 'block';
+                alert('Error processing assessment. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>

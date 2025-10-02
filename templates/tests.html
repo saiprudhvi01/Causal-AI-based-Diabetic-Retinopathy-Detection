@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Health Tests - Diabetic Retinopathy Assessment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --secondary-blue: #3b82f6;
+            --success-green: #059669;
+            --warning-orange: #d97706;
+            --danger-red: #dc2626;
+            --light-gray: #f8fafc;
+            --medium-gray: #64748b;
+            --dark-gray: #1e293b;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue)) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-hero {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark-gray);
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--medium-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .test-instructions {
+            background: #e0f7fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .test-instructions h6 {
+            color: var(--dark-gray);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .test-instructions ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .test-instructions li {
+            margin-bottom: 0.5rem;
+            color: var(--medium-gray);
+        }
+
+        .test-button {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .vision-test-area, .contrast-test-area {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid var(--primary-blue);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            margin: 0 auto;
+        }
+
+        .excellent-score {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .good-score {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+        }
+
+        .fair-score {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .poor-score {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 2rem;
+        }
+
+        .test-card {
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .feature-icon {
+            color: var(--primary-blue);
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .test-section, .page-hero, .results-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-eye me-2"></i>DR Assessment
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Assessment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/tests">Vision Tests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wellness">Wellness Tools</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Hero Section -->
+        <div class="page-hero">
+            <h1 class="hero-title">
+                <i class="fas fa-search text-primary me-3"></i>
+                Vision Health Assessment Tests
+            </h1>
+            <p class="hero-subtitle">
+                Test your vision acuity and contrast sensitivity to better understand your eye health
+            </p>
+        </div>
+
+        <!-- Vision Tests -->
+        <div class="row">
+            <div class="col-lg-6">
+                <!-- Vision Acuity Test -->
+                <div class="test-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-eye feature-icon"></i>
+                        Vision Acuity Test
+                    </h2>
+
+                    <div class="test-instructions">
+                        <h6><i class="fas fa-info-circle me-2"></i>Test Instructions</h6>
+                        <ul>
+                            <li>Look at the letters and identify which one appears on the LEFT</li>
+                            <li>Letters get progressively smaller and harder to read</li>
+                            <li>Select the letter that matches what you see on the left side</li>
+                            <li>This tests your visual acuity (sharpness of vision)</li>
+                            <li>Complete all tests for accurate results</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center">
+                        <button class="btn test-button" onclick="startVisionTest()">
+                            <i class="fas fa-play me-2"></i>Start Vision Test
+                        </button>
+                    </div>
+
+                    <div id="visionTestArea" style="display: none;">
+                        <div class="vision-test-area mt-3">
+                            <div id="visionTestContent">
+                                <!-- Test content will be dynamically generated -->
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-outline-secondary" onclick="resetVisionTest()">Reset Test</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <!-- Contrast Sensitivity Test -->
+                <div class="test-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-adjust feature-icon"></i>
+                        Contrast Sensitivity Test
+                    </h2>
+
+                    <div class="test-instructions">
+                        <h6><i class="fas fa-info-circle me-2"></i>Test Instructions</h6>
+                        <ul>
+                            <li>Look at the patterns with different contrast levels</li>
+                            <li>Some patterns are high contrast (easy to see)</li>
+                            <li>Others are low contrast (difficult to see)</li>
+                            <li>Indicate whether you can see each pattern clearly</li>
+                            <li>This tests your contrast sensitivity</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center">
+                        <button class="btn test-button" onclick="startContrastTest()">
+                            <i class="fas fa-play me-2"></i>Start Contrast Test
+                        </button>
+                    </div>
+
+                    <div id="contrastTestArea" style="display: none;">
+                        <div class="contrast-test-area mt-3">
+                            <div id="contrastTestContent">
+                                <!-- Test content will be dynamically generated -->
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-outline-secondary" onclick="resetContrastTest()">Reset Test</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="results-card" id="testResults" style="display: none;">
+            <h2 class="section-title mb-4">
+                <i class="fas fa-chart-line feature-icon"></i>
+                Your Test Results
+            </h2>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="test-card text-center">
+                        <h5>Vision Acuity Score</h5>
+                        <div class="score-circle excellent-score mb-3" id="visionScoreCircle">
+                            <span id="visionScore">0</span>
+                        </div>
+                        <p id="visionScoreText" class="mb-0">Take the vision test to see your score</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="test-card text-center">
+                        <h5>Contrast Sensitivity Score</h5>
+                        <div class="score-circle good-score mb-3" id="contrastScoreCircle">
+                            <span id="contrastScore">0</span>
+                        </div>
+                        <p id="contrastScoreText" class="mb-0">Take the contrast test to see your score</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <h6><i class="fas fa-info-circle me-2"></i>What Your Scores Mean</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Vision Acuity:</strong> Measures your ability to see fine details at different sizes. Lower scores may indicate vision problems.
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Contrast Sensitivity:</strong> Tests your ability to distinguish subtle differences in brightness. Lower scores may indicate early vision issues.
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary" onclick="window.location.href='/'">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Vision Test Variables and Data - Proper Visual Acuity Test
+        let visionTestActive = false;
+        let visionCurrentTest = 0;
+        let visionScore = 0;
+
+        // Proper visual acuity test with decreasing letter sizes and 2-letter options
+        const visionTests = [
+            { letters: ['E', 'F'], correct: 0, size: '24px', line: '20/20' },
+            { letters: ['D', 'O'], correct: 1, size: '22px', line: '20/25' },
+            { letters: ['R', 'P'], correct: 0, size: '20px', line: '20/30' },
+            { letters: ['H', 'N'], correct: 1, size: '18px', line: '20/40' },
+            { letters: ['S', 'Z'], correct: 0, size: '16px', line: '20/50' },
+            { letters: ['V', 'Y'], correct: 1, size: '14px', line: '20/60' }
+        ];
+
+        function startVisionTest() {
+            console.log('Starting vision acuity test...');
+            visionTestActive = true;
+            visionCurrentTest = 0;
+            visionScore = 0;
+
+            // Hide the start button and show test area
+            document.querySelector('.test-section:first-child .test-button').style.display = 'none';
+            document.getElementById('visionTestArea').style.display = 'block';
+
+            showNextVisionTest();
+        }
+
+        function showNextVisionTest() {
+            if (visionCurrentTest >= visionTests.length) {
+                endVisionTest();
+                return;
+            }
+
+            const test = visionTests[visionCurrentTest];
+            const testContent = document.getElementById('visionTestContent');
+
+            testContent.innerHTML = `
+                <div class="mb-4">
+                    <div style="font-size: ${test.size}; font-weight: bold; color: #333; margin-bottom: 1rem; text-align: center; font-family: 'Courier New', monospace;">
+                        ${test.letters.join('   ')}
+                    </div>
+                    <p class="mb-3">Which letter do you see on the LEFT?</p>
+                    <div class="mb-3">
+                        ${test.letters.map((letter, index) =>
+                            `<button class="btn btn-outline-primary me-3 mb-2" onclick="selectVisionLetter(${index})">${letter}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="text-muted">Test ${visionCurrentTest + 1} of ${visionTests.length} (${test.line} line)</div>
+            `;
+        }
+
+        function selectVisionLetter(selectedIndex) {
+            const test = visionTests[visionCurrentTest];
+
+            if (selectedIndex === test.correct) {
+                visionScore++;
+                console.log(`✅ Correct! Score: ${visionScore}, Line: ${test.line}`);
+            } else {
+                console.log(`❌ Incorrect. Correct was: ${test.letters[test.correct]}, Line: ${test.line}`);
+            }
+
+            visionCurrentTest++;
+            showNextVisionTest();
+        }
+
+        function endVisionTest() {
+            console.log(`Vision test completed. Final score: ${visionScore}/${visionTests.length}`);
+            document.getElementById('visionTestArea').style.display = 'none';
+            showTestResults();
+        }
+
+        function resetVisionTest() {
+            visionTestActive = false;
+            visionCurrentTest = 0;
+            visionScore = 0;
+
+            document.querySelector('.test-section:first-child .test-button').style.display = 'inline-block';
+            document.getElementById('visionTestArea').style.display = 'none';
+
+            // Reset score display
+            document.getElementById('visionScore').textContent = '0';
+            document.getElementById('visionScoreText').textContent = 'Take the vision test to see your score';
+        }
+
+        // Contrast Test Variables and Data - Proper Contrast Sensitivity Test
+        let contrastTestActive = false;
+        let contrastCurrentTest = 0;
+        let contrastScore = 0;
+
+        // Proper contrast sensitivity test with different contrast levels
+        const contrastTests = [
+            { pattern: '● ● ● ● ●', contrast: 'high', visible: true, difficulty: 'easy' },
+            { pattern: '■ ■ ■ ■ ■', contrast: 'medium', visible: true, difficulty: 'medium' },
+            { pattern: '□ □ □ □ □', contrast: 'low', visible: false, difficulty: 'hard' },
+            { pattern: '○ ○ ○ ○ ○', contrast: 'very-low', visible: false, difficulty: 'very-hard' },
+            { pattern: '▪ ▪ ▪ ▪ ▪', contrast: 'medium', visible: true, difficulty: 'medium' },
+            { pattern: '▫ ▫ ▫ ▫ ▫', contrast: 'very-low', visible: false, difficulty: 'very-hard' }
+        ];
+
+        function startContrastTest() {
+            console.log('Starting contrast sensitivity test...');
+            contrastTestActive = true;
+            contrastCurrentTest = 0;
+            contrastScore = 0;
+
+            // Hide the contrast test start button specifically
+            const contrastButton = document.querySelector('#contrastTestArea').parentElement.querySelector('.test-button');
+            if (contrastButton) {
+                contrastButton.style.display = 'none';
+            }
+            document.getElementById('contrastTestArea').style.display = 'block';
+
+            showNextContrastTest();
+        }
+
+        function showNextContrastTest() {
+            if (contrastCurrentTest >= contrastTests.length) {
+                endContrastTest();
+                return;
+            }
+
+            const test = contrastTests[contrastCurrentTest];
+            const testContent = document.getElementById('contrastTestContent');
+
+            // Apply different opacity based on contrast level for realistic testing
+            let opacity = 1.0;
+            switch(test.contrast) {
+                case 'high': opacity = 1.0; break;
+                case 'medium': opacity = 0.5; break;
+                case 'low': opacity = 0.2; break;
+                case 'very-low': opacity = 0.08; break;
+            }
+
+            testContent.innerHTML = `
+                <div class="mb-4">
+                    <div style="font-size: 36px; font-weight: bold; margin-bottom: 1rem; text-align: center; font-family: monospace; opacity: ${opacity}; color: #333; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                        ${test.pattern}
+                    </div>
+                    <p class="mb-3">Can you see this pattern clearly?</p>
+                    <div class="mb-3">
+                        <button class="btn btn-success me-3" onclick="selectContrastAnswer(true)">Yes, I can see it</button>
+                        <button class="btn btn-danger" onclick="selectContrastAnswer(false)">No, I cannot see it</button>
+                    </div>
+                </div>
+                <div class="text-muted">Test ${contrastCurrentTest + 1} of ${contrastTests.length} (${test.difficulty} contrast)</div>
+            `;
+        }
+
+        function selectContrastAnswer(canSee) {
+            console.log(`User answered: ${canSee ? 'YES' : 'NO'} for test ${contrastCurrentTest + 1}`);
+            const test = contrastTests[contrastCurrentTest];
+
+            // Score based on correct identification of visibility
+            if ((canSee && test.visible) || (!canSee && !test.visible)) {
+                contrastScore++;
+                console.log(`✅ Correct! Score: ${contrastScore}/${contrastTests.length}, Pattern was ${test.visible ? 'visible' : 'invisible'}`);
+            } else {
+                console.log(`❌ Incorrect. Pattern was ${test.visible ? 'visible' : 'invisible'}, user said ${canSee ? 'visible' : 'invisible'}`);
+            }
+
+            contrastCurrentTest++;
+            console.log(`Moving to test ${contrastCurrentTest + 1}`);
+            showNextContrastTest();
+        }
+
+        function endContrastTest() {
+            console.log(`Contrast test completed. Final score: ${contrastScore}/${contrastTests.length}`);
+            document.getElementById('contrastTestArea').style.display = 'none';
+            showTestResults();
+        }
+
+        function resetContrastTest() {
+            contrastTestActive = false;
+            contrastCurrentTest = 0;
+            contrastScore = 0;
+
+            // Show the contrast test start button specifically
+            const contrastButton = document.querySelector('#contrastTestArea').parentElement.querySelector('.test-button');
+            if (contrastButton) {
+                contrastButton.style.display = 'inline-block';
+            }
+            document.getElementById('contrastTestArea').style.display = 'none';
+
+            // Reset score display
+            document.getElementById('contrastScore').textContent = '0';
+            document.getElementById('contrastScoreText').textContent = 'Take the contrast test to see your score';
+        }
+
+        function showTestResults() {
+            console.log(`Showing test results - Vision: ${visionScore}/${visionTests.length}, Contrast: ${contrastScore}/${contrastTests.length}`);
+
+            // Update vision score display
+            const visionScoreElement = document.getElementById('visionScore');
+            const visionScoreCircle = document.getElementById('visionScoreCircle');
+            const visionScoreText = document.getElementById('visionScoreText');
+
+            if (visionScoreElement && visionScoreCircle && visionScoreText) {
+                visionScoreElement.textContent = visionScore;
+
+                // Update circle color based on score
+                const visionPercentage = (visionScore / visionTests.length) * 100;
+                if (visionPercentage >= 80) {
+                    visionScoreCircle.className = 'score-circle excellent-score mb-3';
+                    visionScoreText.textContent = 'Excellent vision acuity! 👁️';
+                } else if (visionPercentage >= 60) {
+                    visionScoreCircle.className = 'score-circle good-score mb-3';
+                    visionScoreText.textContent = 'Good vision acuity 👍';
+                } else if (visionPercentage >= 40) {
+                    visionScoreCircle.className = 'score-circle fair-score mb-3';
+                    visionScoreText.textContent = 'Fair vision acuity - consider eye checkup ⚠️';
+                } else {
+                    visionScoreCircle.className = 'score-circle poor-score mb-3';
+                    visionScoreText.textContent = 'Poor vision acuity - see eye doctor immediately! 🩺';
+                }
+            }
+
+            // Update contrast score display
+            const contrastScoreElement = document.getElementById('contrastScore');
+            const contrastScoreCircle = document.getElementById('contrastScoreCircle');
+            const contrastScoreText = document.getElementById('contrastScoreText');
+
+            if (contrastScoreElement && contrastScoreCircle && contrastScoreText) {
+                contrastScoreElement.textContent = contrastScore;
+
+                // Update circle color based on score
+                const contrastPercentage = (contrastScore / contrastTests.length) * 100;
+                if (contrastPercentage >= 80) {
+                    contrastScoreCircle.className = 'score-circle excellent-score mb-3';
+                    contrastScoreText.textContent = 'Excellent contrast sensitivity! ✨';
+                } else if (contrastPercentage >= 60) {
+                    contrastScoreCircle.className = 'score-circle good-score mb-3';
+                    contrastScoreText.textContent = 'Good contrast sensitivity 👍';
+                } else if (contrastPercentage >= 40) {
+                    contrastScoreCircle.className = 'score-circle fair-score mb-3';
+                    contrastScoreText.textContent = 'Fair contrast sensitivity - monitor closely ⚠️';
+                } else {
+                    contrastScoreCircle.className = 'score-circle poor-score mb-3';
+                    contrastScoreText.textContent = 'Poor contrast sensitivity - see eye specialist! 🩺';
+                }
+            }
+
+            // Show results section
+            document.getElementById('testResults').style.display = 'block';
+            document.getElementById('testResults').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
